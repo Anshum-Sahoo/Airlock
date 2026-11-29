@@ -15,7 +15,7 @@ const statusVariant = {
 
 const decisionVariant = {
   ALLOW: "blue",
-  REQUIRE_APPROVAL: "warn",
+  REQUIRE_APPROVAL: "approval",
   BLOCK: "danger",
 } as const;
 
