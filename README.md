@@ -1,68 +1,58 @@
-# Airlock — Starter Workspace
+# Airlock
 
-**The Security Gateway for Autonomous AI Agents**  
-Backend foundation: FastAPI + SQLite. Frozen contract package: **v1.2.1**.
+Airlock lets an agent work on an isolated copy of invoice data. The dashboard shows tool calls, policy decisions and proposed changes before a reviewer commits or rolls back the session.
 
-The backend MVP provides the contract-driven SQLite store, isolated agent sessions, allowlisted invoice tools, deterministic policy checks, and reviewer commit/rollback workflows. The Next.js dashboard and Nemotron agent runner are separate workstreams and are not included here.
+## Run the project locally on Windows
 
-## Project structure
+Use Python 3.11+, Node.js 20+ and pnpm 9.15.9. Extract the ZIP and open
+PowerShell in the Airlock folder.
 
-```text
-Airlock/
-├── backend/
-│   ├── app/
-│   │   ├── config.py
-│   │   ├── database.py
-│   │   └── main.py
-│   └── tests/
-├── contracts/                 # Frozen v1.2.1 source of truth
-│   ├── API_CONTRACT.md
-│   ├── *.schema.json
-│   ├── policies.json
-│   ├── tools.json
-│   └── examples/
-├── data/
-│   └── speculative_dbs/
-├── scripts/validate_contracts.py
-├── .env.example
-├── requirements.txt
-└── README.md
-```
-
-## Requirements
-
-- Python 3.11 or newer
-- Windows PowerShell, macOS Terminal, or Linux shell
-
-## Run locally (Windows PowerShell)
+## Terminal 1 - backend
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item .env.example .env
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --reload
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r agent/requirements.txt
+$env:AIRLOCK_AGENT_TOKEN = 'local-demo-agent'
+$env:AIRLOCK_REVIEWER_TOKEN = 'local-demo-reviewer'
+$env:CORS_ORIGINS = 'http://127.0.0.1:3000'
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-If PowerShell blocks activation, run this once in the current terminal:
+The backend creates a fresh synthetic invoice database on first start.
+
+## Terminal 2 - agent demo worker
+
+Open a new PowerShell in the Airlock folder.
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+$env:AIRLOCK_API_BASE_URL = 'http://127.0.0.1:8000'
+$env:AIRLOCK_AGENT_TOKEN = 'local-demo-agent'
+$env:AIRLOCK_WORKER_MODE = 'deterministic'
+.\.venv\Scripts\python.exe -m agent.worker
 ```
 
-## Run locally (macOS / Linux)
+## Terminal 3 - dashboard
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --reload
+Open a new PowerShell in the Airlock folder.
+
+```powershell
+Set-Location frontend
+Copy-Item .env.local.example .env.local
+pnpm install --frozen-lockfile
+pnpm dev --hostname 127.0.0.1 --port 3000
 ```
 
-The backend intentionally uses one worker. The contract specifies a single-host local demo and in-process coordination. Do not bind to `0.0.0.0`.
+Open http://127.0.0.1:3000/sessions and select **New session**. To review a
+run, enter `local-demo-reviewer` under **Settings > Reviewer access**, select
+**Set Token**, and open **Session Details**. These example credentials are
+for the disposable loopback demo.
+
+## Review workflow
+
+1. Start a run from **Agent Sessions**.
+2. Open **Session Details** for the tool history and policy decision.
+3. Inspect the proposed edits under **Mutations & Changes**. Deleting 420 of 500 invoices requires approval. A webhook containing a configured secret marker blocks the session.
+4. Commit an eligible session to apply its changes, or roll it back to discard them. A blocked session can only be rolled back.
 
 ## Verify
 

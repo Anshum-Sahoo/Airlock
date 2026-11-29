@@ -23,7 +23,8 @@ export function TokenInput({ onTokenSet, hasToken }: TokenInputProps) {
     const trimmed = draft.trim();
     if (trimmed) {
       onTokenSet(trimmed);
-      setDraft("");  // clear the input after setting
+      setDraft("");
+      setVisible(false);
     }
   }
 
@@ -44,7 +45,7 @@ export function TokenInput({ onTokenSet, hasToken }: TokenInputProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-center gap-2">
+    <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2">
       <div className="relative">
         <input
           type={visible ? "text" : "password"}
@@ -53,7 +54,7 @@ export function TokenInput({ onTokenSet, hasToken }: TokenInputProps) {
           placeholder="Reviewer token…"
           autoComplete="off"
           className="
-            w-52 px-3 py-1.5 bg-[#F8F9FA] border border-[#E5E6E8] rounded
+            w-52 max-w-full pl-3 pr-12 py-2 bg-[#F8F9FA] border border-[#E5E6E8] rounded
             text-xs text-[#191A1C] placeholder-[#52525B] font-mono
             focus:outline-none focus:border-[#EF492F] focus:shadow-[0_0_0_1px_#EF492F]
             transition-all
@@ -64,11 +65,11 @@ export function TokenInput({ onTokenSet, hasToken }: TokenInputProps) {
           type="button"
           onClick={() => setVisible((v) => !v)}
           className="absolute right-2 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#191A1C] text-xs"
-          tabIndex={-1}
+          
           aria-pressed={visible}
           aria-label={visible ? "Hide token" : "Show token"}
         >
-          {visible ? "🙈" : "👁"}
+          {visible ? "Hide" : "Show"}
         </button>
       </div>
       <button
@@ -84,9 +85,6 @@ export function TokenInput({ onTokenSet, hasToken }: TokenInputProps) {
       >
         Set Token
       </button>
-      <span className="text-[10px] text-[#52525B] ml-1">
-        Stored in page memory only. Lost on reload.
-      </span>
     </form>
   );
 }

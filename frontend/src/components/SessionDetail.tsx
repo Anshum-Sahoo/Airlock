@@ -191,7 +191,7 @@ export function SessionDetail({ session, reviewerToken, onClearToken, onRefresh,
         </div>
       )}
       {session.gate_decision === "REQUIRE_APPROVAL" && !isFinalized && (
-        <div className="px-4 py-2 bg-[rgba(245,158,11,0.08)] border-b border-[rgba(245,158,11,0.2)] text-xs text-[#E56828]">
+        <div className="px-4 py-2 bg-[var(--approval-background)] border-b border-[var(--approval-border)] text-xs text-[var(--approval-text)]">
           <strong>APPROVAL REQUIRED</strong> — policy thresholds were exceeded. Review mutations before committing or rolling back.
         </div>
       )}
@@ -304,7 +304,7 @@ export function SessionDetail({ session, reviewerToken, onClearToken, onRefresh,
               <span className="font-mono tnum">
                 {session.risk_summary.violation_count} total,{" "}
                 <span className="text-[#EF492F]">{session.risk_summary.block_count} block</span>,{" "}
-                <span className="text-[#E56828]">{session.risk_summary.require_approval_count} req_approval</span>
+                <span className="text-[var(--approval-text)]">{session.risk_summary.require_approval_count} req_approval</span>
               </span>
             } />
             <InfoRow label="Summary" value={
