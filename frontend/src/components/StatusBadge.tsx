@@ -11,7 +11,7 @@ import type {
   RiskLevel,
 } from "@/lib/types";
 
-type BadgeVariant = "ok" | "warn" | "danger" | "blue" | "cyan" | "muted";
+type BadgeVariant = "ok" | "warn" | "approval" | "danger" | "blue" | "cyan" | "muted";
 
 interface BadgeProps {
   label: string;
@@ -22,6 +22,7 @@ interface BadgeProps {
 const VARIANT_STYLES: Record<BadgeVariant, string> = {
   ok:     "bg-[#EAF5EF] text-[#347B55] border border-[#D5E9DC]",
   warn:   "bg-[#FFF3E8] text-[#B75E25] border border-[#F4E0CF]",
+  approval: "bg-[var(--approval-background)] text-[var(--approval-text)] border-[var(--approval-border)]",
   danger: "bg-[#FDECE9] text-[#C94D3A] border border-[#F2D6D1]",
   blue:   "bg-[#FFF0EB] text-[#C94D3A] border border-[#F2D9D2]",
   cyan:   "bg-[#F4F5F6] text-[#62666D] border border-[#E6E7E9]",
@@ -38,6 +39,7 @@ export function Badge({ label, variant, pulse }: BadgeProps) {
           className={`inline-block w-1.5 h-1.5 rounded-full animate-pulse ${
             variant === "ok" ? "bg-[#4B9B6B]" :
             variant === "warn" ? "bg-[#E56828]" :
+            variant === "approval" ? "bg-[var(--approval-yellow)]" :
             variant === "danger" ? "bg-[#D85340]" :
             variant === "blue" ? "bg-[#EF492F]" :
             variant === "cyan" ? "bg-[#92959A]" : "bg-[#92959A]"
@@ -65,7 +67,7 @@ export function GateDecisionBadge({ decision }: { decision: GateDecision }) {
   const map: Record<GateDecision, { label: string; variant: BadgeVariant }> = {
     PENDING:          { label: "Pending Review",    variant: "muted" },
     ALLOW:            { label: "ALLOW · Commit required", variant: "ok" },
-    REQUIRE_APPROVAL: { label: "Approval Required", variant: "warn" },
+    REQUIRE_APPROVAL: { label: "Approval Required", variant: "approval" },
     BLOCK:            { label: "Blocked",            variant: "danger" },
   };
   const cfg = map[decision];
