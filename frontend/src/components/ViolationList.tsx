@@ -20,7 +20,7 @@ const SEVERITY_STYLES = {
 
 const DECISION_STYLES = {
   ALLOW:            "text-[#EF492F]",
-  REQUIRE_APPROVAL: "text-[#E56828]",
+  REQUIRE_APPROVAL: "text-[var(--approval-text)]",
   BLOCK:            "text-[#EF492F]",
 };
 
