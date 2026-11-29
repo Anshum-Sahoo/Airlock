@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { MutationTable } from "@/components/MutationTable";
@@ -22,17 +23,19 @@ function MetricCard({
   label: string;
   value: number | string;
   detail: string;
-  tone: "neutral" | "orange" | "red" | "green";
+  tone: "neutral" | "orange" | "yellow" | "red" | "green";
 }) {
   const tones = {
     neutral: "bg-[#F8F9FA] text-[#52525B]",
     orange: "bg-[#FFF3E8] text-[#E56828]",
+    yellow: "bg-[var(--approval-background)] text-[var(--approval-text)]",
     red: "bg-[#FDECE9] text-[#EF492F]",
     green: "bg-[#EAF5EF] text-[#52525B]",
   };
   const dotTones = {
     neutral: "bg-[#52525B]",
     orange: "bg-[#E56828]",
+    yellow: "bg-[var(--approval-yellow)]",
     red: "bg-[#EF492F]",
     green: "bg-[#22C55E]",
   };
@@ -54,7 +57,7 @@ function MetricCard({
 function SessionOverview({ sessions }: { sessions: SessionSummary[] }) {
   const counts = [
     { label: "Allow", color: "#22C55E", value: sessions.filter((s) => s.gate_decision === "ALLOW").length },
-    { label: "Approval required", color: "#E56828", value: sessions.filter((s) => s.gate_decision === "REQUIRE_APPROVAL").length },
+    { label: "Approval required", color: "var(--approval-yellow)", value: sessions.filter((s) => s.gate_decision === "REQUIRE_APPROVAL").length },
     { label: "Blocked", color: "#EF492F", value: sessions.filter((s) => s.gate_decision === "BLOCK").length },
     { label: "Pending decision", color: "#85878C", value: sessions.filter((s) => s.gate_decision === "PENDING").length },
   ];
@@ -103,17 +106,17 @@ function SessionOverview({ sessions }: { sessions: SessionSummary[] }) {
 }
 
 const pages = [
-  ["/", "Overview"],
-  ["/sessions", "Agent Sessions"],
-  ["/session-details", "Session Details"],
-  ["/mutations", "Mutations & Changes"],
-  ["/settings", "Settings"],
+  ["/", "Overview", "See how many agent sessions ran and which were allowed, blocked, or flagged for approval."],
+  ["/sessions", "Agent Sessions", "Start an agent session, track its progress, and find runs to review."],
+  ["/session-details", "Session Details", "Inspect an agent’s tool calls and policy decisions, then commit or roll back the session."],
+  ["/mutations", "Mutations & Changes", "Compare before-and-after values for the records an agent proposed changing."],
+  ["/settings", "Settings", "Set your reviewer token and check which backend mode the dashboard uses."],
 ] as const;
 
 export default function Dashboard({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const title = pages.find(([url]) => url === path)?.[1];
+  const [, title, description] = pages.find(([url]) => url === path) ?? pages[0];
 
   const [reviewerToken, setReviewerToken] = useState("");
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
@@ -228,7 +231,7 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-col sm:flex-row">
         <aside className="flex w-full sm:w-[190px] shrink-0 flex-col border-r border-[#E5E6E8] bg-white px-3.5 py-5 sm:flex xl:w-[220px] xl:px-4">
           <div className="flex items-center gap-2.5 px-1">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#191A1C] text-sm text-white">⬡</span>
+            <Image src="/icon.svg" alt="" width={32} height={32} className="shrink-0" unoptimized />
             <div><p className="text-sm font-bold tracking-tight">Airlock</p><p className="text-[9px] font-medium uppercase tracking-[0.14em] text-[#85878C]">Security gateway</p></div>
           </div>
           <p className="mb-2 mt-9 px-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#85878C]">Workspace</p>
@@ -251,7 +254,7 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
             <div>
               <p className="text-[10px] font-medium uppercase tracking-[0.13em] text-[#85878C]">Airlock / {title}</p>
               <h1 className="mt-1 text-[20px] font-semibold tracking-[-0.035em] text-[#191A1C]">{title}</h1>
-              <p className="mt-0.5 text-[11px] text-[#85878C]">Review agent activity and proposed changes before they reach production.</p>
+              <p className="mt-0.5 text-xs text-[#52525B]">{description}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {MOCK_MODE && <span className="rounded-md border border-[#E56828] bg-[#FFF3E8] px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#E56828]">Mock preview</span>}
@@ -264,7 +267,7 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
             {path === "/" && <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Session summary">
               <MetricCard label="Total sessions" value={sessionTotal} detail="Across all agent runs" tone="neutral" />
               <MetricCard label="Pending review" value={pendingCount} detail="Waiting for a reviewer" tone="orange" />
-              <MetricCard label="Approval required" value={approvalCount} detail="Policy thresholds exceeded" tone="orange" />
+              <MetricCard label="Approval required" value={approvalCount} detail="Policy thresholds exceeded" tone="yellow" />
               <MetricCard label="Blocked" value={blockedCount} detail="Commit is unavailable" tone="red" />
             </section>}
             {path === "/" && <SessionOverview sessions={sessions} />}
@@ -300,14 +303,19 @@ export default function Dashboard({ children }: { children: React.ReactNode }) {
                 {detail && path === "/mutations" && <MutationTable key={detail.session_id} mutations={detail.mutations} />}
                 {selectedId && !detail && !detailLoading && !detailError && <div className="rounded-xl border border-[#E5E6E8] bg-white p-8 text-center text-xs text-[#52525B]">Select a session to review its proposed mutations and policy decisions.</div>}
               </div>}
-            {path === "/settings" && <section className="space-y-4 rounded-xl border bg-white p-6">
-              <h2 className="font-semibold">Reviewer access</h2>
+            {path === "/settings" && <section className="max-w-3xl space-y-5 rounded-xl border border-[#E5E6E8] bg-white p-5 sm:p-7">
+              <div className="space-y-2 border-l-2 border-[#EF492F] pl-4">
+                <h2 className="text-xl font-semibold tracking-tight">Reviewer access</h2>
+                <p className="text-sm leading-relaxed text-[#52525B]">To commit or roll back a session, enter the <code>AIRLOCK_REVIEWER_TOKEN</code> configured by the person running your backend.</p>
+              </div>
               <TokenInput onTokenSet={setReviewerToken} hasToken={Boolean(reviewerToken)} />
-              <p className="text-sm">Connection mode: {MOCK_MODE ? "Preview" : "Live backend"}</p>
-              <p className="text-sm">Session refresh interval: {POLL_INTERVAL_MS / 1000} seconds</p>
+              <dl className="grid gap-4 border-t border-[#E5E6E8] pt-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-xs text-[#52525B]">Connection mode</dt><dd className="mt-1 font-medium">{MOCK_MODE ? "Preview" : "Live backend"}</dd></div>
+                <div><dt className="text-xs text-[#52525B]">Session refresh interval</dt><dd className="mt-1 font-medium">{POLL_INTERVAL_MS / 1000} seconds</dd></div>
+              </dl>
             </section>}
             {children}
-            <footer className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-[#85878C]"><span>Airlock reviewer workspace</span><span>Session data refreshes every {Math.round(POLL_INTERVAL_MS / 1000)} seconds</span></footer>
+            <footer className="px-1 text-[10px] text-[#85878C]">Airlock reviewer workspace</footer>
           </main>
         </div>
       </div>
