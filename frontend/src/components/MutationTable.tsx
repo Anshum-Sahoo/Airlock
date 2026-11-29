@@ -64,7 +64,7 @@ function MutationCard({ mutation }: { mutation: Mutation }) {
   const policyColors = {
     PENDING:          "text-[#52525B]",
     ALLOW:            "text-[#EF492F]",
-    REQUIRE_APPROVAL: "text-[#E56828]",
+    REQUIRE_APPROVAL: "text-[var(--approval-text)]",
     BLOCK:             "text-[#EF492F]",
   };
 
