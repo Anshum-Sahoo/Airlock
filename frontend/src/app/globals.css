@@ -5,6 +5,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @layer base {
+  :root {
+    --approval-yellow: #eab308;
+    --approval-background: #fef9c3;
+    --approval-border: #fde68a;
+    --approval-text: #714c00;
+  }
   html, body {
     margin: 0;
     padding: 0;
@@ -57,7 +63,7 @@
 .run-status { background: #e7e7ea; border-radius: 20px; padding: 3px 9px; font-size: 11px; font-weight: 600; }
 .run-status[data-gate=ALLOW] { color: #216944; background: #e4f2e9; }
 .run-status[data-gate=BLOCK] { color: #9f3022; background: #fce8e4; }
-.run-status[data-gate=REQUIRE_APPROVAL] { color: #8f4716; background: #ffeccc; }
+.run-status[data-gate=REQUIRE_APPROVAL] { color: var(--approval-text); background: var(--approval-background); }
 .trace-steps { overflow-wrap: anywhere; padding-left: 6px; }
 .trace-steps li { position: relative; display: grid; gap: 4px; padding: 0 0 14px 18px; border-left: 1px solid #e3d9d1; font-size: 14px; line-height: 1.5; color: #4b4b52; }
 .trace-steps li:last-child { padding-bottom: 0; border-color: transparent; }
